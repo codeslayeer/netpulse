@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetPulse — Network Monitor</title>
+    <style>
+        /* ── Reset et base ── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid #334155;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { font-size: 1.5rem; }
+        .header h1 span { color: #38bdf8; }
+        .refresh-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .refresh-btn:hover { background: #1d4ed8; }
+
+        /* ── Cartes de résumé ── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+        }
+        .summary-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .summary-card .label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+        .text-green { color: #4ade80; }
+        .text-red { color: #f87171; }
+        .text-blue { color: #38bdf8; }
+
+        /* ── Tableau des hôtes ── */
+        .hosts-section { padding: 0 2rem 2rem; }
+        .hosts-section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #94a3b8;
+        }
+        .host-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+        .host-table th {
+            background: #334155;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+        }
+        .host-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #334155;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-up { background: #064e3b; color: #4ade80; }
+        .status-down { background: #450a0a; color: #f87171; }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #475569;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🌐 Net<span>Pulse</span></h1>
+        <a href="/" class="refresh-btn">🔄 Rafraîchir</a>
+    </div>
+
+    <!-- Résumé -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="label">Hôtes surveillés</div>
+            <div class="value text-blue">{{ summary.total }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">En ligne</div>
+            <div class="value text-green">{{ summary.up }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Hors ligne</div>
+            <div class="value text-red">{{ summary.down }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Santé globale</div>
+            <div class="value {% if summary.health_pct >= 80 %}text-green{% elif summary.health_pct >= 50 %}text-blue{% else %}text-red{% endif %}">
+                {{ summary.health_pct }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Détail des hôtes -->
+    <div class="hosts-section">
+        <h2>📊 Détail des hôtes</h2>
+        <table class="host-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Adresse</th>
+                    <th>Statut</th>
+                    <th>Latence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for name, data in results.hosts.items() %}
+                <tr>
+                    <td><strong>{{ name }}</strong></td>
+                    <td><code>{{ data.address }}</code></td>
+                    <td>
+                        <span class="status-badge {% if data.status == 'up' %}status-up{% else %}status-down{% endif %}">
+                            {% if data.status == 'up' %}● EN LIGNE{% else %}● HORS LIGNE{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if data.latency_ms %}
+                            {{ data.latency_ms }} ms
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Timestamp -->
+    <div class="footer">
+        Dernière vérification : {{ results.timestamp }} | NetPulse v1.0
+    </div>
+</body>
+</html>

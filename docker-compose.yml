@@ -1,0 +1,30 @@
+# docker-compose.yml
+# Simplifie le lancement en développement local
+# Au lieu de taper une longue commande docker run, tu fais :
+#   docker compose up
+
+version: "3.8"
+
+services:
+  netpulse:
+    # Construit l'image depuis le Dockerfile local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Nom du conteneur
+    container_name: netpulse
+    # Mapping de ports : hôte:conteneur
+    ports:
+      - "5000:5000"
+    # Redémarre automatiquement si le conteneur plante
+    restart: unless-stopped
+    # Health check : Docker vérifie que l'app est vivante
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s      # Vérifie toutes les 30 secondes
+      timeout: 10s        # Timeout de chaque vérification
+      retries: 3          # 3 échecs → conteneur "unhealthy"
+      start_period: 10s   # Attend 10s avant de commencer les checks
+    # Variables d'environnement
+    environment:
+      - FLASK_ENV=production

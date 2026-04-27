@@ -1,0 +1,17 @@
+# Identique à .gitignore mais pour Docker
+# Exclut les fichiers inutiles du contexte de build
+# → Build plus rapide et image plus légère
+
+__pycache__
+*.pyc
+*.pyo
+.git
+.github
+.gitignore
+.flake8
+tests/
+*.md
+.venv
+venv
+.env
+docker-compose.yml
